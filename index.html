@@ -1,100 +1,587 @@
-<script>
-/* CALMED: show every condition in the P1 (DKA) layout.
-   Paste this whole block just before </body>. */
-(() => {
-// name start: [C, A, D, investigations, monitoring, diagnostic criteria, discharge criteria]
-const X = {
-'Acute Gastro': ['Urgent if severe dehydration, shock or unable to drink.','As tolerated.','Continue breastfeeding and feeding; give fluids often.',['Clinical hydration assessment','Stool microscopy if bloody or persistent','Electrolytes and glucose if severe'],'Hydration, urine output, stool frequency.',['3 or more loose stools in 24 h, under 14 days'],['Rehydrated','Drinking and passing urine','Caregiver can give ORS and zinc']],
-'Acute Kidney': ['CRITICAL if hyperkalaemia, anuria, acidosis or fluid overload.','Bed rest.','Fluid, salt and potassium according to volume status and labs.',['Creatinine and urea','Na, K, bicarbonate','Urinalysis','Renal ultrasound','ECG if K is high'],'Urine output hourly; creatinine and K daily or more often.',['Creatinine rise ≥0.3 mg/dL in 48 h','Or ≥1.5 × baseline in 7 days','Or urine <0.5 mL/kg/h for 6 h'],['Creatinine improving','K normal','Euvolaemic','Cause treated']],
-'Acute Otitis': ['Usually non-urgent; urgent if mastoiditis or meningism.','As tolerated.','Normal diet.',['Otoscopy','Sepsis workup in young infants'],'Pain and fever; review in 48–72 h.',['Acute ear pain or fever','Bulging, red, immobile tympanic membrane or new discharge'],['Afebrile','Pain settling','No complications']],
-'Acute Rheumatic': ['Urgent if carditis or heart failure.','Bed rest while carditis is active.','Normal; restrict salt if heart failure.',['ESR and CRP','ASO titre','Throat swab','ECG','Echocardiography'],'Heart rate, murmurs, heart failure signs, ESR/CRP.',['Jones criteria: evidence of recent GAS plus 2 major, or 1 major and 2 minor (first episode)'],['No active heart failure','Inflammation settling','Prophylaxis schedule given']],
-'Anemia': ['Urgent if severe anaemia, heart failure or active bleeding.','As tolerated.','Iron-rich foods with vitamin C.',['CBC and indices','Peripheral smear','Ferritin','Stool for parasites and occult blood'],'Hb at 2–4 weeks, then until stores are replaced.',['Low Hb for age and sex','Microcytosis with low ferritin'],['Haemodynamically stable','No active bleeding','Follow-up arranged']],
-'Asthma': ['CRITICAL if silent chest, cyanosis, exhaustion or drowsiness.','Sit upright.','Sips as tolerated; nil by mouth if severe.',['SpO2','Peak flow if able','CXR only if complication suspected'],'RR, HR, SpO2, work of breathing after each dose.',['Acute wheeze, breathlessness or chest tightness','Reversible airflow limitation'],['SpO2 ≥94% on room air','Bronchodilator needed no more than every 4 h','Inhaler technique checked']],
-'Bacterial Men': ['CRITICAL. Emergency; do not delay antibiotics.','Strict bed rest.','Nil by mouth if reduced consciousness.',['Blood culture before antibiotics','LP if safe','Glucose','CBC, electrolytes'],'GCS, vital signs, seizures, fluid balance.',['Fever with neck stiffness or altered mentation','CSF findings consistent with bacterial infection'],['Antibiotic course complete','Afebrile and neurologically stable','Hearing follow-up arranged']],
-'Community': ['Urgent if hypoxia, respiratory distress or hypotension.','Rest; sit up.','Encourage fluids and feeding.',['SpO2','CBC','CXR','Sputum or blood culture if severe'],'RR, SpO2, temperature; review at 48–72 h.',['Cough or fever with fast breathing or chest signs','New infiltrate on CXR'],['Afebrile','SpO2 ≥92% on room air','Tolerating oral drugs']],
-'Congestive': ['CRITICAL if pulmonary oedema or shock.','Bed rest, head up 45°.','Salt and fluid restriction.',['ECG','Echocardiography','CXR','Renal function and electrolytes'],'Daily weight, input/output, K, creatinine.',['Symptoms and signs of congestion','Structural or functional heart disease on echo'],['Euvolaemic','Stable on oral drugs','Stable renal function and K']],
-'Hypertension': ['EMERGENCY if acute organ damage.','As tolerated; rest if symptomatic.','Low salt, DASH pattern.',['Repeat BP with correct cuff','Urinalysis','Creatinine and electrolytes','Glucose, lipids','ECG'],'BP, adherence, side effects.',['Adults: BP ≥140/90 on repeated visits','Children: ≥95th percentile for age, sex and height'],['BP controlled safely','No acute organ damage','Follow-up arranged']],
-'Malaria': ['CRITICAL if any sign of severe malaria.','Rest.','Encourage fluids and food; fatty food with AL.',['RDT or blood film','Glucose','Hb','Renal function if severe'],'Temperature, parasitaemia if not improving, glucose.',['Fever with positive RDT or blood film','Severe: coma, convulsions, severe anaemia, shock or organ failure'],['Afebrile','Taking oral drugs','No danger signs']],
-'Pneumonia': ['Urgent if hypoxia or danger signs.','Rest; sit up.','Encourage fluids and feeding.',['SpO2','CBC','CXR','Blood culture if severe'],'RR, SpO2, temperature; review at 48 h.',['Cough or difficulty breathing with fast breathing or chest indrawing'],['Afebrile','Stable on room air','Tolerating oral drugs']],
-'Urinary': ['Urgent if urosepsis.','As tolerated.','Plenty of fluids.',['Urinalysis','Urine culture before antibiotics','Renal function','Ultrasound if recurrent or complicated'],'Temperature, symptoms, culture result.',['Urinary symptoms or unexplained fever','Pyuria or nitrites with positive culture'],['Afebrile','Tolerating oral drugs','Culture reviewed']]
-};
-const CAP = {Amoxicillin:1000, Ampicillin:2000, Ceftriaxone:2000, Prednisolone:40, Furosemide:40, Amlodipine:5, Hydralazine:10, 'Ferrous Sulfate':65, 'Normal Saline (0.9% NaCl)':1000};
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALMED — Ethiopian STG Clinical Reference</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            clinical: {
+              950: '#0a192f',
+              900: '#0f2942',
+              800: '#163a5c',
+              700: '#1e4e79',
+              teal: '#0d9488',
+              ice: '#f0f7fa',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printable-rx, #printable-rx * { visibility: visible; }
+      #printable-rx { position: absolute; left: 0; top: 0; width: 100%; border: 2px solid #0f2942 !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
 
-let n = 2;
-STG_DATABASE.forEach(d => { if (d.protocols) d.structured = { code: 'P' + n++ }; });
+  <!-- GLOBAL HEADER -->
+  <header class="bg-clinical-950 text-white sticky top-0 z-40 shadow no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <button onclick="resetToIndex()" class="flex items-center gap-3 text-left">
+        <div class="w-9 h-9 rounded-xl bg-teal-500 flex items-center justify-center font-extrabold text-lg">+</div>
+        <div>
+          <div class="font-extrabold tracking-tight flex items-center gap-2">
+            CALMED
+            <span class="text-[10px] uppercase bg-teal-500/20 text-teal-300 border border-teal-400/30 px-2 py-0.5 rounded-full">STG A–Z</span>
+          </div>
+          <div class="text-xs text-slate-300">Ethiopian STG Clinical Decision Reference</div>
+        </div>
+      </button>
 
-const dka = STG_DATABASE.find(d => d.name.startsWith('Diabetic')).structured;
-const adultRx = dka.rxSections;
-adultRx[2].alert = 'If K⁺ <3.3: HOLD insulin and replace K⁺ first. If K⁺ >5.2: give insulin, give no K⁺, do ECG and recheck.';
-const pedsRx = [
-  {title:'1. FLUIDS', items:['0.9% NaCl 10–20 mL/kg IV over 20–60 min, then maintenance plus deficit over 24–48 h.']},
-  {title:'2. POTASSIUM', items:['Once urine output is confirmed and K⁺ is not high, add KCl 40 mmol/L.']},
-  {title:'3. INSULIN', alert:'NO IV bolus in children.', items:['Regular insulin 0.05–0.1 unit/kg/h IV infusion, starting at least 1 h after fluids.']},
-  {title:'4. GLUCOSE AND CEREBRAL OEDEMA', items:['Add dextrose when glucose ≤250 mg/dL.','Headache, slow pulse or falling consciousness: mannitol 0.5–1 g/kg IV and call a senior.']}
-];
+      <div class="relative w-full md:w-96">
+        <input id="global-search" type="text" placeholder="Search A–Z diseases (e.g., DKA, Malaria, Pneumonia)..."
+          oninput="handleSearch(this.value)"
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+    </div>
+  </header>
 
-// Guideline corrections (checked 30 Dec 2026)
-const AFR = 'https://africaguidelines.onehealthtrust.org/?p=10996';
-function revise(name, band, p, w) {
-  let meds = p.meds.map(e => ({...e})), src = null;
-  const med = (name, form, fallback, route, frequency, duration, more = {}) => ({name, form, fallback, route, frequency, duration, ...more});
-  if (name.startsWith('Malaria')) {
-    src = 'WHO malaria guideline; MSF: https://medicalguidelines.msf.org/en/node/258';
-    meds.forEach(e => {
-      if (e.name !== 'Artemether-Lumefantrine' || !(w > 0)) return;
-      e.fallback = w < 5 ? '2 tabs of 2.5/30 mg' : (w < 15 ? 1 : w < 25 ? 2 : w < 35 ? 3 : 4) + ' tab(s) of 20/120 mg';
-      if (w < 5) e.form = 'Dispersible 2.5/30 mg';
-    });
-    if (band !== 'neonate') meds.push(med('Artesunate (ONLY IF SEVERE, instead of AL)', 'IV/IM', w > 0 ? +((w < 20 ? 3 : 2.4) * w).toFixed(1) + ' mg' : '3 mg/kg if <20 kg, otherwise 2.4 mg/kg', 'IV/IM', 'at 0, 12, 24 h then daily', 'at least 24 h, then full ACT course'));
-  }
-  if (name.startsWith('Bacterial Men') && band === 'neonate') {
-    src = 'WHO Pocket Book dosing: https://list.essentialmeds.org/recommendations/1263';
-    meds = [med('Ampicillin', 'IV', '50 mg/kg', 'IV', 'q12h in week 1 of life, then q8h', '21 days', {dosePerKg:50, unit:'mg'}),
-            med('Gentamicin', 'IV', '5 mg/kg (week 1); 7.5 mg/kg after', 'IV', 'once daily', '21 days')];
-  }
-  if ((name === 'Pneumonia' || name.startsWith('Community')) && band === 'infant') {
-    src = 'WHO childhood pneumonia: https://pmc.ncbi.nlm.nih.gov/articles/PMC7152421/table/t0010';
-    meds.push(med('IF SEVERE: Ampicillin (instead of amoxicillin)', 'IV/IM', '50 mg/kg', 'IV/IM', 'q6h', 'at least 5 days', {dosePerKg:50, unit:'mg', max:2000}),
-              med('IF SEVERE: Gentamicin (with ampicillin)', 'IV/IM', '7.5 mg/kg', 'IV/IM', 'once daily', 'at least 5 days', {dosePerKg:7.5, unit:'mg'}));
-  }
-  if (name.startsWith('Urinary') && (band === 'infant' || band === 'child')) {
-    src = 'Africa CDC guideline: ' + AFR;
-    meds = [med('Nitrofurantoin (lower UTI only, no fever)', 'Liquid 25 mg/5 mL', '1–2 mg/kg', 'PO', 'q6h', '5–7 days', {dosePerKg:1.5, unit:'mg', max:100}),
-            med('Ceftriaxone (if febrile or complicated)', 'IV', '50 mg/kg', 'IV', 'once daily', '10 days', {dosePerKg:50, unit:'mg', max:1000})];
-  }
-  const note = src ? 'Drug dosing checked in part against ' + src : 'NOT yet checked against a guideline.';
-  return {...p, meds, supportive:[...p.supportive, note]};
-}
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-const original = window.handleAgeChange;
-window.handleAgeChange = function () {
-  const d = selectedDisease;
-  if (!d) return;
-  const v = parseFloat(document.getElementById('age-value-input').value);
-  const u = document.getElementById('age-unit-select').value;
-  const m = v * {hours:1/730.5, days:24/730.5, months:1, years:12}[u];
-  const w = parseFloat(document.getElementById('weight-input').value);
+    <!-- PAGE 1: A–Z DISEASE INDEX -->
+    <section id="index-view" class="space-y-5">
+      <div class="bg-gradient-to-r from-clinical-900 to-clinical-700 rounded-2xl p-5 text-white flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">STG Conditions (A–Z)</h2>
+          <p class="text-sm text-slate-200 mt-1">Select any condition below, then enter the patient's exact age (from 1 hour upward) to view the structured hospital management protocol.</p>
+        </div>
+        <div class="bg-white/10 rounded-xl px-4 py-2 text-center shrink-0">
+          <div id="total-cases-count" class="text-2xl font-extrabold text-teal-300">0</div>
+          <div class="text-[11px] text-slate-200">Diseases</div>
+        </div>
+      </div>
 
-  if (d.protocols && !isNaN(m)) {
-    const band = m < 2 ? 'neonate' : m < 60 ? 'infant' : m < 180 ? 'child' : m < 780 ? 'adult' : 'elderly';
-    const p = revise(d.name, band, d.protocols[band], w);
-    const x = X[Object.keys(X).find(k => d.name.startsWith(k))];
-    const rx = p.meds.map((e, i) => {
-      let dose = e.fallback;
-      if (e.dosePerKg && w > 0) dose = +Math.min(e.dosePerKg * w, e.max || CAP[e.name] || Infinity).toFixed(1) + ' ' + e.unit;
-      return {title:`${i + 1}. ${e.name.toUpperCase()}`, items:[`${e.form}. Sig: ${dose}, ${e.route}, ${e.frequency}, ${e.duration}.`]};
-    });
-    rx.push({title:`${rx.length + 1}. SUPPORTIVE CARE`, items:p.supportive});
-    rx.push({title:`${rx.length + 1}. MONITORING`, items:[x[4]]});
-    d.structured = {code:d.structured.code, criticality:`${x[0]} Disposition: ${p.disposition}.`, activity:x[1], diet:x[2],
-      investigations:x[3], rxSections:rx, diagnosticCriteria:x[5],
-      admissionCriteria:(p.isAdmit ? 'Admit. ' : 'Admit or refer if: ') + p.redFlags.join(', ') + '.',
-      dischargeCriteria:x[6]};
-  }
-  if (d.structured === dka) dka.rxSections = m < 180 ? pedsRx : adultRx;
-  original();
-  // remove the old "adult doses" notice; paediatric and per-condition doses are handled above
-  document.querySelector('#rx-body > .bg-amber-50')?.remove();
-};
-})();
-</script>
+      <div id="az-filter-bar" class="bg-white rounded-xl border border-slate-200 p-2 flex gap-1 overflow-x-auto"></div>
+      <div id="conditions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- PAGE 2: DISEASE + AGE INPUT BOX + MANAGEMENT -->
+    <section id="simulation-view" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <button onclick="resetToIndex()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold hover:border-teal-400">
+          ← Back to A–Z Index
+        </button>
+        <span id="sim-category-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200"></span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <h2 id="sim-title" class="text-2xl font-extrabold text-clinical-950"></h2>
+        <p id="sim-overview" class="text-sm text-slate-600 mt-1"></p>
+      </div>
+
+      <!-- Patient Age Input Box (1 hour to unlimited) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 no-print">
+        <h3 class="text-base font-bold text-clinical-900 mb-3">Enter Patient Age</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Age Value</label>
+            <input id="age-value-input" type="number" min="1" step="any" placeholder="Enter age (e.g., 1, 6, 25)"
+              oninput="handleAgeChange()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+            <select id="age-unit-select" onchange="handleAgeChange()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="hours">Hours (from 1 hr)</option>
+              <option value="days">Days</option>
+              <option value="months">Months</option>
+              <option value="years" selected>Years (unlimited)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Weight (kg) <span class="text-slate-400 font-normal">— optional</span></label>
+            <input id="weight-input" type="number" min="0.5" step="0.1" placeholder="e.g., 12"
+              oninput="handleAgeChange()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <p id="age-error" class="hidden text-xs text-rose-600 font-semibold mt-2">Please enter an age of at least 1 hour.</p>
+      </div>
+
+      <!-- Management & Rx Output -->
+      <div id="rx-placeholder" class="bg-clinical-ice border border-dashed border-teal-300 rounded-2xl p-8 text-center text-sm text-slate-600">
+        Insert the patient's age above (starting from <strong>1 hour</strong> to any age) to view the Ethiopian STG management and <strong>Rx</strong>.
+      </div>
+
+      <div id="printable-rx" class="hidden bg-white rounded-2xl border-2 border-clinical-900 overflow-hidden shadow">
+        <div class="bg-clinical-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+          <div>
+            <div id="rx-age-title" class="text-lg font-extrabold"></div>
+            <div id="rx-age-band" class="text-xs text-teal-200"></div>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button onclick="copyRx()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-xs font-bold">Copy</button>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white/15 text-xs font-bold">Print</button>
+          </div>
+        </div>
+        <div id="rx-body" class="p-5 space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span><strong>Reference:</strong> Ethiopian Ministry of Health STG (4th Edition, 2021). Verify allergies, weight, and facility stock before prescribing.</span>
+      <span class="font-medium text-slate-400">CALMED Clinical Reference</span>
+    </div>
+  </footer>
+
+  <script>
+    const STG_DATABASE = [
+      {
+        name: "Diabetic Ketoacidosis (DKA)",
+        category: "Endocrinology / Emergency",
+        overview: "Hyperglycemia, ketosis, and metabolic acidosis requiring urgent inpatient resuscitation.",
+        structured: {
+          code: "P1",
+          criticality: "CRITICAL. All patients require hospital admission. Severe DKA (pH < 7.0, bicarbonate < 10 mEq/L, or altered mental status) necessitates ICU care.",
+          activity: "BED REST. Strict bed rest with continuous monitoring.",
+          diet: "NPO initially. Nil per os until clinically stable, acidosis is resolving, and tolerating oral intake without vomiting.",
+          investigations: [
+            "Bedside Blood Glucose (Capillary): Essential for monitoring. Interpretation: Check hourly; expect a fall of 50–75 mg/dL per hour.",
+            "Blood Ketones (β-Hydroxybutyrate): Preferred test for diagnosis and monitoring. Interpretation: ≥ 3.0 mmol/L confirms ketosis; trend towards < 0.6 mmol/L indicates resolution.",
+            "Venous Blood Gas (VBG): To assess severity. Interpretation: pH < 7.3 is diagnostic. Mild (pH 7.25–7.30, HCO₃ 15–18 mEq/L), Moderate (pH 7.00–7.24, HCO₃ 10–14 mEq/L), Severe (pH < 7.00, HCO₃ < 10 mEq/L).",
+            "Serum Electrolytes (Na⁺, K⁺, Cl⁻, HCO₃⁻): Crucial. Serum K⁺ must be known before starting insulin.",
+            "Renal Function Tests: To assess dehydration and renal function."
+          ],
+          rxSections: [
+            { title: "1. FLUIDS", items: ["0.9% Sodium Chloride (Normal Saline) IV — Sig: 1 Liter IV over the first hour. Then continue at 500 mL/hour for the next 4 hours, then reassess."] },
+            { title: "2. ELECTROLYTES", items: ["Potassium Chloride (KCl) IV — Sig: Add 20 mmol to each Liter of IV fluid ONLY IF serum K⁺ is 3.3–5.2 mmol/L. HOLD if K⁺ > 5.2 mmol/L. DO NOT start insulin if K⁺ < 3.3 mmol/L."] },
+            {
+              title: "3. INSULIN THERAPY",
+              alert: "If K⁺ > 5.2: hold insulin; recheck K⁺ in 1 hour; ECG now; treat hyperkalemia if ECG changes.",
+              items: [
+                "Regular Insulin — Loading Dose (STAT): 10 units IV + 10 units IM at time of admission.",
+                "Subsequent Doses: 5 units SC every hour until DKA resolves (blood ketones < 0.6 mmol/L and pH > 7.3).",
+                "Alternative if SC access is not feasible: 5 units IV boluses every hour.",
+                "Adjustment: If blood glucose falls > 100 mg/dL/hour, reduce the hourly dose by half (2.5 units)."
+              ]
+            },
+            { title: "4. MONITORING", items: ["Capillary Blood Glucose: Hourly.", "Serum K⁺ and Electrolytes: Every 2–4 hours.", "Venous pH/VBG: Every 4 hours until resolved."] },
+            { title: "5. WHEN GLUCOSE ≤ 250 mg/dL (13.9 mmol/L)", items: ["Add 5% Dextrose to IV fluids. Continue insulin to clear ketones. Reduce insulin dose as clinically appropriate."] },
+            { title: "6. BICARBONATE", items: ["Sodium Bicarbonate: Generally NOT recommended unless pH < 6.9 with life-threatening hyperkalemia. Consult specialist."] },
+            { title: "7. PRN MEDICATIONS", items: ["Paracetamol 1 g PO/PR every 6 hours PRN for fever/pain (max 4 g/day)."] }
+          ],
+          diagnosticCriteria: [
+            "Hyperglycemia: Blood glucose ≥ 200 mg/dL (11.1 mmol/L) or known diabetes.",
+            "Ketosis: Blood β-hydroxybutyrate ≥ 3.0 mmol/L or urine ketones ≥ 2+.",
+            "Metabolic Acidosis: Venous pH < 7.3 and/or serum bicarbonate < 18 mmol/L."
+          ],
+          admissionCriteria: "All patients with DKA require hospital admission. Severe DKA (pH < 7.0, HCO₃ < 10) requires ICU.",
+          dischargeCriteria: [
+            "Blood β-hydroxybutyrate < 0.6 mmol/L AND venous pH ≥ 7.3 or bicarbonate ≥ 18 mmol/L.",
+            "Patient is clinically stable, tolerating oral intake, and transitioned to a subcutaneous insulin regimen.",
+            "Patient has received education on diabetes management."
+          ]
+        }
+      },
+      {
+        name: "Acute Gastroenteritis (AGE) / Diarrhea",
+        category: "Gastrointestinal / Pediatrics",
+        overview: "Acute watery diarrhea; prioritize rehydration (ORS) and zinc in children.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU / Pediatric Ward", isAdmit: true, meds: [{ name: "Low-osmolarity ORS", form: "Sachet in 1 L", dosePerKg: 50, unit: "mL", fallback: "50 mL/kg over 4h", route: "PO / NGT", frequency: "Over 4h", duration: "Reassess q2h" }, { name: "Zinc Sulfate", form: "Tab 20 mg", fallback: "10 mg", route: "PO", frequency: "OD", duration: "10 days" }], supportive: ["Continue exclusive breastfeeding", "Monitor urine output"], redFlags: ["Lethargy", "Unable to feed", "Skin pinch > 2s"] },
+          infant: { disposition: "Outpatient (Plan A/B) — Admit if Severe", isAdmit: false, meds: [{ name: "Low-osmolarity ORS", form: "Sachet in 1 L", dosePerKg: 75, unit: "mL", fallback: "75 mL/kg over 4h", route: "PO", frequency: "Over 4h", duration: "Rehydrate" }, { name: "Zinc Sulfate", form: "Tab 20 mg", fallback: "20 mg (10 mg if < 6 mo)", route: "PO", frequency: "OD", duration: "10 days" }], supportive: ["Continue breastfeeding", "Extra fluids after stools"], redFlags: ["Sunken eyes", "Bloody stool", "Lethargy"] },
+          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Low-osmolarity ORS", form: "Sachet in 1 L", fallback: "200 mL", route: "PO", frequency: "After each stool", duration: "Until resolved" }, { name: "Zinc Sulfate", form: "Tab 20 mg", fallback: "20 mg", route: "PO", frequency: "OD", duration: "10 days" }], supportive: ["Oral fluids & soft diet"], redFlags: ["Severe dehydration", "Bilious vomiting"] },
+          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Low-osmolarity ORS", form: "Sachet in 1 L", fallback: "400 mL", route: "PO", frequency: "After each stool", duration: "Until resolved" }], supportive: ["Avoid caffeine/dairy temporarily"], redFlags: ["BP < 90 mmHg", "Dysentery with fever"] },
+          elderly: { disposition: "Low threshold for Admission", isAdmit: true, meds: [{ name: "Ringer's Lactate", form: "IV 1000 mL", fallback: "1000 mL", route: "IV", frequency: "Over 4h", duration: "Reassess" }], supportive: ["Check electrolytes & creatinine"], redFlags: ["Delirium", "Oliguria"] }
+        }
+      },
+      {
+        name: "Acute Kidney Injury (AKI)",
+        category: "Renal / Internal Medicine",
+        overview: "Abrupt decline in kidney function; restore euvolemia and hold nephrotoxins.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU", isAdmit: true, meds: [{ name: "Normal Saline (0.9% NaCl)", form: "IV Infusion", dosePerKg: 10, unit: "mL", fallback: "10 mL/kg bolus", route: "IV", frequency: "STAT over 30–60 min", duration: "Reassess" }], supportive: ["Hourly urine output", "Hold nephrotoxins"], redFlags: ["Anuria", "K+ > 6.0 mmol/L"] },
+          infant: { disposition: "Admit to Pediatric Ward", isAdmit: true, meds: [{ name: "Normal Saline (0.9% NaCl)", form: "IV Infusion", dosePerKg: 20, unit: "mL", fallback: "20 mL/kg bolus", route: "IV", frequency: "STAT", duration: "Reassess" }], supportive: ["Monitor urine output & K+"], redFlags: ["Pulmonary edema", "Hyperkalemia"] },
+          child: { disposition: "Admit to Pediatric Ward", isAdmit: true, meds: [{ name: "Normal Saline (0.9% NaCl)", form: "IV Infusion", dosePerKg: 20, unit: "mL", fallback: "20 mL/kg", route: "IV", frequency: "Over 1h", duration: "Reassess" }], supportive: ["Treat underlying cause"], redFlags: ["Anuria > 12h", "Acidosis"] },
+          adult: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Normal Saline (0.9% NaCl)", form: "IV 1000 mL", fallback: "500 mL", route: "IV", frequency: "Over 1h", duration: "Reassess" }], supportive: ["Stop NSAIDs/aminoglycosides", "Rule out obstruction"], redFlags: ["K+ > 6.5 mmol/L", "Refractory edema"] },
+          elderly: { disposition: "Admit to Medical Ward / HDU", isAdmit: true, meds: [{ name: "Normal Saline (0.9% NaCl)", form: "IV 1000 mL", fallback: "250 mL", route: "IV", frequency: "Cautious challenge", duration: "Reassess" }], supportive: ["Check bladder scan/BPH"], redFlags: ["Delirium", "Pulmonary edema"] }
+        }
+      },
+      {
+        name: "Acute Otitis Media",
+        category: "ENT / Pediatrics",
+        overview: "Acute middle ear infection; analgesia and Amoxicillin first-line.",
+        protocols: {
+          neonate: { disposition: "Admit to Pediatric Ward (Sepsis Workup)", isAdmit: true, meds: [{ name: "Ampicillin", form: "IV Injection", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "7 days" }, { name: "Gentamicin", form: "IV Solution", dosePerKg: 5, unit: "mg", fallback: "5 mg/kg", route: "IV", frequency: "OD", duration: "7 days" }], supportive: ["Full sepsis evaluation"], redFlags: ["Post-auricular swelling", "Lethargy"] },
+          infant: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Disp Tab 250 mg", dosePerKg: 40, unit: "mg", fallback: "40 mg/kg", route: "PO", frequency: "q12h", duration: "7 days" }], supportive: ["Paracetamol PRN pain"], redFlags: ["Mastoid swelling", "Neck stiffness"] },
+          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "7 days" }], supportive: ["Keep ear dry"], redFlags: ["Facial palsy", "Vertigo"] },
+          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "7 days" }], supportive: ["Ibuprofen PRN pain"], redFlags: ["Mastoid tenderness", "Meningism"] },
+          elderly: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "7 days" }], supportive: ["Screen for diabetes"], redFlags: ["Cranial nerve deficit", "Severe otalgia"] }
+        }
+      },
+      {
+        name: "Acute Rheumatic Fever",
+        category: "Cardiology / Pediatrics",
+        overview: "Post-GAS inflammatory disease; eradicate GAS and treat carditis.",
+        protocols: {
+          neonate: { disposition: "Pediatric Cardiology Consult", isAdmit: true, meds: [{ name: "Benzathine Penicillin G", form: "IM Injection", fallback: "600,000 IU", route: "IM", frequency: "STAT", duration: "1 dose" }], supportive: ["Evaluate alternative causes"], redFlags: ["Heart failure", "Cyanosis"] },
+          infant: { disposition: "Admit to Pediatric Ward", isAdmit: true, meds: [{ name: "Benzathine Penicillin G", form: "IM Injection", fallback: "600,000 IU", route: "IM", frequency: "STAT", duration: "Prophylaxis" }], supportive: ["Echocardiography"], redFlags: ["Heart failure", "Pericardial effusion"] },
+          child: { disposition: "Admit to Pediatric Ward", isAdmit: true, meds: [{ name: "Benzathine Penicillin G", form: "IM Injection", fallback: "1.2M IU", route: "IM", frequency: "STAT (then q4w)", duration: "Secondary prophylaxis" }], supportive: ["Monitor ESR/CRP"], redFlags: ["Orthopnea", "New murmur"] },
+          adult: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Benzathine Penicillin G", form: "IM Injection", fallback: "1.2M IU", route: "IM", frequency: "STAT (then q4w)", duration: "Secondary prophylaxis" }], supportive: ["ECG & echo"], redFlags: ["Pulmonary edema", "Arrhythmia"] },
+          elderly: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Benzathine Penicillin G", form: "IM Injection", fallback: "1.2M IU", route: "IM", frequency: "STAT", duration: "Single dose" }], supportive: ["Evaluate chronic RHD"], redFlags: ["Shock", "Stroke"] }
+        }
+      },
+      {
+        name: "Anemia (Iron Deficiency)",
+        category: "Hematology",
+        overview: "Iron replacement and investigation of underlying blood loss.",
+        protocols: {
+          neonate: { disposition: "Pediatric Evaluation", isAdmit: true, meds: [{ name: "Ferrous Sulfate", form: "Oral Drops", dosePerKg: 2, unit: "mg", fallback: "2 mg/kg elemental", route: "PO", frequency: "OD", duration: "3 months" }], supportive: ["Check hemolysis/blood loss"], redFlags: ["Severe pallor", "Tachycardia"] },
+          infant: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Ferrous Sulfate", form: "Syrup", dosePerKg: 3, unit: "mg", fallback: "3 mg/kg elemental", route: "PO", frequency: "OD", duration: "3 months" }], supportive: ["Iron-rich diet"], redFlags: ["Hb < 5 g/dL", "Heart failure"] },
+          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Ferrous Sulfate", form: "Tab 200 mg", dosePerKg: 3, unit: "mg", fallback: "3 mg/kg elemental", route: "PO", frequency: "OD", duration: "3 months" }], supportive: ["Deworm if indicated"], redFlags: ["Hb < 5 g/dL", "Syncope"] },
+          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Ferrous Sulfate", form: "Tab 200 mg", fallback: "200 mg", route: "PO", frequency: "q8h", duration: "3–6 months" }], supportive: ["Investigate bleeding"], redFlags: ["Hb < 7 g/dL", "Melena"] },
+          elderly: { disposition: "Outpatient (GI Workup)", isAdmit: false, meds: [{ name: "Ferrous Sulfate", form: "Tab 200 mg", fallback: "200 mg", route: "PO", frequency: "OD", duration: "3–6 months" }], supportive: ["Rule out GI malignancy"], redFlags: ["Angina", "Melena"] }
+        }
+      },
+      {
+        name: "Asthma (Acute Exacerbation)",
+        category: "Respiratory",
+        overview: "Inhaled SABA + systemic corticosteroid for acute bronchospasm.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU (Rule out Bronchiolitis/CHD)", isAdmit: true, meds: [{ name: "Salbutamol", form: "Nebulizer", fallback: "2.5 mg", route: "Inhaled", frequency: "q20min x 3", duration: "Reassess" }], supportive: ["Humidified O2 (SpO2 ≥ 94%)"], redFlags: ["Silent chest", "Cyanosis"] },
+          infant: { disposition: "ED / Admit if Severe", isAdmit: false, meds: [{ name: "Salbutamol", form: "MDI + Spacer", fallback: "4 puffs", route: "Inhaled", frequency: "q20min x 3", duration: "Acute" }, { name: "Prednisolone", form: "Tab 5 mg", dosePerKg: 1, unit: "mg", fallback: "1 mg/kg", route: "PO", frequency: "OD", duration: "3 days" }], supportive: ["O2 if SpO2 < 94%"], redFlags: ["Silent chest", "Cyanosis"] },
+          child: { disposition: "ED / Admit if Severe", isAdmit: false, meds: [{ name: "Salbutamol", form: "MDI + Spacer", fallback: "6 puffs", route: "Inhaled", frequency: "q20min x 3", duration: "Acute" }, { name: "Prednisolone", form: "Tab 5 mg", dosePerKg: 1, unit: "mg", fallback: "Max 40 mg", route: "PO", frequency: "OD", duration: "5 days" }], supportive: ["Monitor SpO2 & peak flow"], redFlags: ["Drowsiness", "SpO2 < 92%"] },
+          adult: { disposition: "ED / Admit if Severe", isAdmit: false, meds: [{ name: "Salbutamol", form: "Nebulizer", fallback: "5 mg", route: "Inhaled", frequency: "q20min x 3", duration: "Acute" }, { name: "Prednisolone", form: "Tab 5 mg", fallback: "40 mg", route: "PO", frequency: "OD", duration: "5 days" }], supportive: ["O2 target 93–95%"], redFlags: ["Silent chest", "Unable to speak full sentences"] },
+          elderly: { disposition: "Admit / Close Monitoring", isAdmit: true, meds: [{ name: "Salbutamol", form: "Nebulizer", fallback: "2.5 mg", route: "Inhaled", frequency: "q20min x 3", duration: "Acute" }, { name: "Prednisolone", form: "Tab 5 mg", fallback: "40 mg", route: "PO", frequency: "OD", duration: "5 days" }], supportive: ["Monitor arrhythmia/ischemia"], redFlags: ["SpO2 < 90%", "Exhaustion"] }
+        }
+      },
+      {
+        name: "Bacterial Meningitis",
+        category: "Neurology / Emergency",
+        overview: "Immediate empiric IV antibiotics without delaying treatment.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU Immediately", isAdmit: true, meds: [{ name: "Ampicillin", form: "IV Injection", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "14–21 days" }, { name: "Gentamicin", form: "IV Solution", dosePerKg: 5, unit: "mg", fallback: "5 mg/kg", route: "IV", frequency: "OD", duration: "14 days" }], supportive: ["Check glucose STAT"], redFlags: ["Bulging fontanelle", "Apnea"] },
+          infant: { disposition: "Admit to Pediatric Ward / ICU", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "10 days" }], supportive: ["Dexamethasone adjunct"], redFlags: ["Coma", "Shock"] },
+          child: { disposition: "Admit to Pediatric Ward / ICU", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", dosePerKg: 50, unit: "mg", fallback: "Max 2 g", route: "IV", frequency: "q12h", duration: "10 days" }], supportive: ["Seizure precautions"], redFlags: ["Papilledema", "Seizures"] },
+          adult: { disposition: "Admit to Medical Ward / ICU", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "2 g", route: "IV", frequency: "q12h", duration: "10 days" }], supportive: ["Dexamethasone 10 mg IV q6h"], redFlags: ["GCS < 10", "Purpuric rash"] },
+          elderly: { disposition: "Admit to ICU / HDU", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "2 g", route: "IV", frequency: "q12h", duration: "10–14 days" }], supportive: ["CT head before LP"], redFlags: ["Confusion", "Respiratory failure"] }
+        }
+      },
+      {
+        name: "Community-Acquired Pneumonia (CAP)",
+        category: "Respiratory",
+        overview: "Empiric antimicrobial therapy stratified by age and severity.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU / Pediatric Ward", isAdmit: true, meds: [{ name: "Ampicillin", form: "IV Injection", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "7 days" }, { name: "Gentamicin", form: "IV Solution", dosePerKg: 5, unit: "mg", fallback: "5 mg/kg", route: "IV", frequency: "OD", duration: "7 days" }], supportive: ["O2 if SpO2 < 94%"], redFlags: ["Apnea", "Cyanosis"] },
+          infant: { disposition: "Outpatient (Non-severe)", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Disp Tab 250 mg", dosePerKg: 40, unit: "mg", fallback: "40 mg/kg", route: "PO", frequency: "q12h", duration: "5 days" }], supportive: ["Reassess in 48h"], redFlags: ["Chest indrawing", "SpO2 < 90%"] },
+          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "5 days" }], supportive: ["Hydration & rest"], redFlags: ["SpO2 < 92%", "Persistent vomiting"] },
+          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "7 days" }], supportive: ["Reassess in 48–72h"], redFlags: ["RR ≥ 30", "BP < 90/60"] },
+          elderly: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "1 g", route: "IV", frequency: "q12h", duration: "7 days" }], supportive: ["O2 target ≥ 94%"], redFlags: ["Delirium", "Hypotension"] }
+        }
+      },
+      {
+        name: "Congestive Heart Failure (CHF)",
+        category: "Cardiology",
+        overview: "Loop diuretics, oxygen, and volume monitoring for acute decompensation.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU / Cardiology", isAdmit: true, meds: [{ name: "Furosemide", form: "IV Solution", dosePerKg: 1, unit: "mg", fallback: "1 mg/kg", route: "IV", frequency: "q12h", duration: "Until stable" }], supportive: ["Urgent echo"], redFlags: ["Hepatomegaly", "Shock"] },
+          infant: { disposition: "Admit to Pediatric Ward", isAdmit: true, meds: [{ name: "Furosemide", form: "IV / Oral", dosePerKg: 1, unit: "mg", fallback: "1 mg/kg", route: "IV", frequency: "q12h", duration: "Acute phase" }], supportive: ["Daily weight & K+"], redFlags: ["Hepatomegaly", "Cyanosis"] },
+          child: { disposition: "Admit to Pediatric Ward", isAdmit: true, meds: [{ name: "Furosemide", form: "IV / Tab", dosePerKg: 1, unit: "mg", fallback: "1 mg/kg", route: "IV", frequency: "q12h", duration: "Acute phase" }], supportive: ["Salt/fluid restriction"], redFlags: ["Pulmonary edema", "Syncope"] },
+          adult: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Furosemide", form: "IV 20 mg/2 mL", fallback: "40 mg", route: "IV", frequency: "q12h", duration: "Until euvolemic" }], supportive: ["Prop up 45°", "Strict I/O"], redFlags: ["Pink frothy sputum", "SBP < 90"] },
+          elderly: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Furosemide", form: "IV 20 mg/2 mL", fallback: "40 mg", route: "IV", frequency: "q12h", duration: "Titrate" }], supportive: ["Check renal panel daily"], redFlags: ["Delirium", "Cardiogenic shock"] }
+        }
+      },
+      {
+        name: "Hypertension",
+        category: "Cardiology",
+        overview: "Lifestyle therapy plus first-line antihypertensive per Ethiopian STG.",
+        protocols: {
+          neonate: { disposition: "NICU / Pediatric Nephrology", isAdmit: true, meds: [{ name: "Hydralazine", form: "IV Solution", dosePerKg: 0.2, unit: "mg", fallback: "0.2 mg/kg", route: "IV", frequency: "q6h PRN", duration: "Acute" }], supportive: ["Evaluate renal cause"], redFlags: ["Encephalopathy", "Heart failure"] },
+          infant: { disposition: "Pediatric Evaluation", isAdmit: true, meds: [{ name: "Amlodipine", form: "Tab 5 mg", dosePerKg: 0.1, unit: "mg", fallback: "0.1 mg/kg", route: "PO", frequency: "OD", duration: "Ongoing" }], supportive: ["Rule out renal/vascular cause"], redFlags: ["Encephalopathy", "CHF"] },
+          child: { disposition: "Pediatric Clinic", isAdmit: false, meds: [{ name: "Amlodipine", form: "Tab 5 mg", fallback: "2.5 mg", route: "PO", frequency: "OD", duration: "Ongoing" }], supportive: ["Low salt diet"], redFlags: ["Severe headache", "Vision loss"] },
+          adult: { disposition: "Chronic Care Clinic", isAdmit: false, meds: [{ name: "Amlodipine", form: "Tab 5 mg", fallback: "5 mg", route: "PO", frequency: "OD", duration: "Ongoing" }], supportive: ["DASH diet (< 5 g salt/day)"], redFlags: ["BP ≥ 180/120 with end-organ signs"] },
+          elderly: { disposition: "Chronic Care Clinic", isAdmit: false, meds: [{ name: "Amlodipine", form: "Tab 5 mg", fallback: "5 mg", route: "PO", frequency: "OD", duration: "Ongoing" }], supportive: ["Check orthostatic BP"], redFlags: ["Stroke", "Syncope"] }
+        }
+      },
+      {
+        name: "Malaria (Uncomplicated & Severe)",
+        category: "Infectious Diseases",
+        overview: "Confirmed Plasmodium infection; Artemether-Lumefantrine first-line.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU (Severe Malaria)", isAdmit: true, meds: [{ name: "Artesunate", form: "IV 60 mg", dosePerKg: 3, unit: "mg", fallback: "3 mg/kg", route: "IV", frequency: "0, 12, 24h then OD", duration: "Min 24h" }], supportive: ["Check glucose q4h"], redFlags: ["Convulsions", "Severe anemia"] },
+          infant: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Artemether-Lumefantrine", form: "20/120 mg", fallback: "1 tab", route: "PO", frequency: "BD", duration: "3 days" }], supportive: ["Take with fat/milk"], redFlags: ["Convulsions", "Severe pallor"] },
+          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Artemether-Lumefantrine", form: "20/120 mg", fallback: "2 tabs", route: "PO", frequency: "BD", duration: "3 days" }], supportive: ["Bed net counseling"], redFlags: ["Persistent vomiting", "Dark urine"] },
+          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Artemether-Lumefantrine", form: "20/120 mg", fallback: "4 tabs", route: "PO", frequency: "BD", duration: "3 days" }], supportive: ["Repeat if vomited < 30 min"], redFlags: ["Coma", "Jaundice"] },
+          elderly: { disposition: "Low threshold for Admission", isAdmit: false, meds: [{ name: "Artemether-Lumefantrine", form: "20/120 mg", fallback: "4 tabs", route: "PO", frequency: "BD", duration: "3 days" }], supportive: ["Check glucose & renal status"], redFlags: ["Delirium", "Oliguria"] }
+        }
+      },
+      {
+        name: "Pneumonia",
+        category: "Respiratory",
+        overview: "Age-stratified empiric therapy per Ethiopian STG.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU / Pediatric Ward", isAdmit: true, meds: [{ name: "Ampicillin", form: "IV Injection", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "7 days" }, { name: "Gentamicin", form: "IV Solution", dosePerKg: 5, unit: "mg", fallback: "5 mg/kg", route: "IV", frequency: "OD", duration: "7 days" }], supportive: ["O2 if SpO2 < 94%"], redFlags: ["Apnea", "Grunting"] },
+          infant: { disposition: "Outpatient (Non-severe)", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Disp Tab 250 mg", dosePerKg: 40, unit: "mg", fallback: "40 mg/kg", route: "PO", frequency: "q12h", duration: "5 days" }], supportive: ["Reassess in 48h"], redFlags: ["Chest indrawing", "SpO2 < 90%"] },
+          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "5 days" }], supportive: ["Hydration & antipyretics"], redFlags: ["SpO2 < 92%", "Altered sensorium"] },
+          adult: { disposition: "Outpatient (CAP)", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "7 days" }], supportive: ["Smoking cessation"], redFlags: ["RR ≥ 30", "BP < 90/60"] },
+          elderly: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "1 g", route: "IV", frequency: "q12h", duration: "7 days" }], supportive: ["O2 target ≥ 94%"], redFlags: ["Delirium", "Hypoxia"] }
+        }
+      },
+      {
+        name: "Urinary Tract Infection (UTI)",
+        category: "Renal / Infectious Diseases",
+        overview: "Tailor empiric therapy to age and rule out pyelonephritis.",
+        protocols: {
+          neonate: { disposition: "Admit to NICU", isAdmit: true, meds: [{ name: "Ampicillin", form: "IV Injection", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "10 days" }, { name: "Gentamicin", form: "IV Solution", dosePerKg: 5, unit: "mg", fallback: "5 mg/kg", route: "IV", frequency: "OD", duration: "10 days" }], supportive: ["Urine culture"], redFlags: ["Fever > 38°C", "Poor feeding"] },
+          infant: { disposition: "Outpatient (Admit if Febrile)", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Suspension", dosePerKg: 25, unit: "mg", fallback: "25 mg/kg", route: "PO", frequency: "q12h", duration: "7 days" }], supportive: ["Urine culture"], redFlags: ["High fever", "Vomiting"] },
+          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "7 days" }], supportive: ["Hydration"], redFlags: ["Flank pain + fever", "Oliguria"] },
+          adult: { disposition: "Outpatient (Cystitis)", isAdmit: false, meds: [{ name: "Nitrofurantoin", form: "Cap 100 mg", fallback: "100 mg", route: "PO", frequency: "q12h", duration: "5 days" }], supportive: ["Avoid holding urine"], redFlags: ["Pyelonephritis", "Pregnancy"] },
+          elderly: { disposition: "Outpatient (Admit if Urosepsis)", isAdmit: false, meds: [{ name: "Ciprofloxacin", form: "Tab 500 mg", fallback: "500 mg", route: "PO", frequency: "q12h", duration: "7 days" }], supportive: ["Check eGFR"], redFlags: ["Delirium", "Retention"] }
+        }
+      }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    // ===== Per-condition fields in the P1 (DKA) layout =====
+    // [C, A, D, investigations, monitoring, diagnostic criteria, discharge criteria]
+    const X = {
+      'Acute Gastro': ['Urgent if severe dehydration, shock or unable to drink.','As tolerated.','Continue breastfeeding and feeding; give fluids often.',['Clinical hydration assessment','Stool microscopy if bloody or persistent','Electrolytes and glucose if severe'],'Hydration, urine output, stool frequency.',['3 or more loose stools in 24 h, under 14 days'],['Rehydrated','Drinking and passing urine','Caregiver can give ORS and zinc']],
+      'Acute Kidney': ['CRITICAL if hyperkalaemia, anuria, acidosis or fluid overload.','Bed rest.','Fluid, salt and potassium according to volume status and labs.',['Creatinine and urea','Na, K, bicarbonate','Urinalysis','Renal ultrasound','ECG if K is high'],'Urine output hourly; creatinine and K daily or more often.',['Creatinine rise ≥0.3 mg/dL in 48 h','Or ≥1.5 × baseline in 7 days','Or urine <0.5 mL/kg/h for 6 h'],['Creatinine improving','K normal','Euvolaemic','Cause treated']],
+      'Acute Otitis': ['Usually non-urgent; urgent if mastoiditis or meningism.','As tolerated.','Normal diet.',['Otoscopy','Sepsis workup in young infants'],'Pain and fever; review in 48–72 h.',['Acute ear pain or fever','Bulging, red, immobile tympanic membrane or new discharge'],['Afebrile','Pain settling','No complications']],
+      'Acute Rheumatic': ['Urgent if carditis or heart failure.','Bed rest while carditis is active.','Normal; restrict salt if heart failure.',['ESR and CRP','ASO titre','Throat swab','ECG','Echocardiography'],'Heart rate, murmurs, heart failure signs, ESR/CRP.',['Jones criteria: evidence of recent GAS plus 2 major, or 1 major and 2 minor (first episode)'],['No active heart failure','Inflammation settling','Prophylaxis schedule given']],
+      'Anemia': ['Urgent if severe anaemia, heart failure or active bleeding.','As tolerated.','Iron-rich foods with vitamin C.',['CBC and indices','Peripheral smear','Ferritin','Stool for parasites and occult blood'],'Hb at 2–4 weeks, then until stores are replaced.',['Low Hb for age and sex','Microcytosis with low ferritin'],['Haemodynamically stable','No active bleeding','Follow-up arranged']],
+      'Asthma': ['CRITICAL if silent chest, cyanosis, exhaustion or drowsiness.','Sit upright.','Sips as tolerated; nil by mouth if severe.',['SpO2','Peak flow if able','CXR only if complication suspected'],'RR, HR, SpO2, work of breathing after each dose.',['Acute wheeze, breathlessness or chest tightness','Reversible airflow limitation'],['SpO2 ≥94% on room air','Bronchodilator needed no more than every 4 h','Inhaler technique checked']],
+      'Bacterial Men': ['CRITICAL. Emergency; do not delay antibiotics.','Strict bed rest.','Nil by mouth if reduced consciousness.',['Blood culture before antibiotics','LP if safe','Glucose','CBC, electrolytes'],'GCS, vital signs, seizures, fluid balance.',['Fever with neck stiffness or altered mentation','CSF findings consistent with bacterial infection'],['Antibiotic course complete','Afebrile and neurologically stable','Hearing follow-up arranged']],
+      'Community': ['Urgent if hypoxia, respiratory distress or hypotension.','Rest; sit up.','Encourage fluids and feeding.',['SpO2','CBC','CXR','Sputum or blood culture if severe'],'RR, SpO2, temperature; review at 48–72 h.',['Cough or fever with fast breathing or chest signs','New infiltrate on CXR'],['Afebrile','SpO2 ≥92% on room air','Tolerating oral drugs']],
+      'Congestive': ['CRITICAL if pulmonary oedema or shock.','Bed rest, head up 45°.','Salt and fluid restriction.',['ECG','Echocardiography','CXR','Renal function and electrolytes'],'Daily weight, input/output, K, creatinine.',['Symptoms and signs of congestion','Structural or functional heart disease on echo'],['Euvolaemic','Stable on oral drugs','Stable renal function and K']],
+      'Hypertension': ['EMERGENCY if acute organ damage.','As tolerated; rest if symptomatic.','Low salt, DASH pattern.',['Repeat BP with correct cuff','Urinalysis','Creatinine and electrolytes','Glucose, lipids','ECG'],'BP, adherence, side effects.',['Adults: BP ≥140/90 on repeated visits','Children: ≥95th percentile for age, sex and height'],['BP controlled safely','No acute organ damage','Follow-up arranged']],
+      'Malaria': ['CRITICAL if any sign of severe malaria.','Rest.','Encourage fluids and food; fatty food with AL.',['RDT or blood film','Glucose','Hb','Renal function if severe'],'Temperature, parasitaemia if not improving, glucose.',['Fever with positive RDT or blood film','Severe: coma, convulsions, severe anaemia, shock or organ failure'],['Afebrile','Taking oral drugs','No danger signs']],
+      'Pneumonia': ['Urgent if hypoxia or danger signs.','Rest; sit up.','Encourage fluids and feeding.',['SpO2','CBC','CXR','Blood culture if severe'],'RR, SpO2, temperature; review at 48 h.',['Cough or difficulty breathing with fast breathing or chest indrawing'],['Afebrile','Stable on room air','Tolerating oral drugs']],
+      'Urinary': ['Urgent if urosepsis.','As tolerated.','Plenty of fluids.',['Urinalysis','Urine culture before antibiotics','Renal function','Ultrasound if recurrent or complicated'],'Temperature, symptoms, culture result.',['Urinary symptoms or unexplained fever','Pyuria or nitrites with positive culture'],['Afebrile','Tolerating oral drugs','Culture reviewed']]
+    };
+    const CAP = {Amoxicillin:1000, Ampicillin:2000, Ceftriaxone:2000, Prednisolone:40, Furosemide:40, Amlodipine:5, Hydralazine:10, 'Ferrous Sulfate':65, 'Normal Saline (0.9% NaCl)':1000};
+
+    // P-codes: DKA stays P1, the rest become P2, P3...
+    let pn = 2;
+    STG_DATABASE.forEach(d => { if (d.protocols) d.structured = { code: 'P' + pn++ }; });
+
+    const DKA = STG_DATABASE.find(d => d.name.startsWith('Diabetic')).structured;
+    const DKA_ADULT_RX = DKA.rxSections.map((s, i) => i === 2
+      ? { ...s, alert: 'If K⁺ <3.3: HOLD insulin and replace K⁺ first. If K⁺ >5.2: give insulin, give no K⁺, do ECG and recheck.' }
+      : s);
+    const DKA_PEDS_RX = [
+      {title:'1. FLUIDS', items:['0.9% NaCl 10–20 mL/kg IV over 20–60 min, then maintenance plus deficit over 24–48 h.']},
+      {title:'2. POTASSIUM', items:['Once urine output is confirmed and K⁺ is not high, add KCl 40 mmol/L.']},
+      {title:'3. INSULIN', alert:'NO IV bolus in children.', items:['Regular insulin 0.05–0.1 unit/kg/h IV infusion, starting at least 1 h after fluids.']},
+      {title:'4. GLUCOSE AND CEREBRAL OEDEMA', items:['Add dextrose when glucose ≤250 mg/dL.','Headache, slow pulse or falling consciousness: mannitol 0.5–1 g/kg IV and call a senior.']},
+      {title:'5. MONITORING', items:['Capillary glucose hourly; K⁺ and electrolytes every 2–4 hours; VBG every 4 hours; neuro checks hourly.']}
+    ];
+
+    // Guideline corrections
+    function revise(name, band, p, w) {
+      let meds = p.meds.map(e => ({...e})), src = null;
+      const med = (n, form, fallback, route, frequency, duration, more = {}) => ({name:n, form, fallback, route, frequency, duration, ...more});
+      if (name.startsWith('Malaria')) {
+        src = 'WHO malaria guideline; MSF: https://medicalguidelines.msf.org/en/node/258';
+        meds.forEach(e => {
+          if (e.name !== 'Artemether-Lumefantrine' || !(w > 0)) return;
+          e.fallback = w < 5 ? '2 tabs of 2.5/30 mg' : (w < 15 ? 1 : w < 25 ? 2 : w < 35 ? 3 : 4) + ' tab(s) of 20/120 mg';
+          if (w < 5) e.form = 'Dispersible 2.5/30 mg';
+        });
+        if (band !== 'neonate') meds.push(med('Artesunate (ONLY IF SEVERE, instead of AL)', 'IV/IM', w > 0 ? +((w < 20 ? 3 : 2.4) * w).toFixed(1) + ' mg' : '3 mg/kg if <20 kg, otherwise 2.4 mg/kg', 'IV/IM', 'at 0, 12, 24 h then daily', 'at least 24 h, then full ACT course'));
+      }
+      if (name.startsWith('Bacterial Men') && band === 'neonate') {
+        src = 'WHO Pocket Book dosing: https://list.essentialmeds.org/recommendations/1263';
+        meds = [med('Ampicillin', 'IV', '50 mg/kg', 'IV', 'q12h in week 1 of life, then q8h', '21 days', {dosePerKg:50, unit:'mg'}),
+                med('Gentamicin', 'IV', '5 mg/kg (week 1); 7.5 mg/kg after', 'IV', 'once daily', '21 days')];
+      }
+      if ((name === 'Pneumonia' || name.startsWith('Community')) && band === 'infant') {
+        src = 'WHO childhood pneumonia: https://pmc.ncbi.nlm.nih.gov/articles/PMC7152421/table/t0010';
+        meds.push(med('IF SEVERE: Ampicillin (instead of amoxicillin)', 'IV/IM', '50 mg/kg', 'IV/IM', 'q6h', 'at least 5 days', {dosePerKg:50, unit:'mg', max:2000}),
+                  med('IF SEVERE: Gentamicin (with ampicillin)', 'IV/IM', '7.5 mg/kg', 'IV/IM', 'once daily', 'at least 5 days', {dosePerKg:7.5, unit:'mg'}));
+      }
+      if (name.startsWith('Urinary') && (band === 'infant' || band === 'child')) {
+        src = 'Africa CDC guideline: https://africaguidelines.onehealthtrust.org/?p=10996';
+        meds = [med('Nitrofurantoin (lower UTI only, no fever)', 'Liquid 25 mg/5 mL', '1–2 mg/kg', 'PO', 'q6h', '5–7 days', {dosePerKg:1.5, unit:'mg', max:100}),
+                med('Ceftriaxone (if febrile or complicated)', 'IV', '50 mg/kg', 'IV', 'once daily', '10 days', {dosePerKg:50, unit:'mg', max:1000})];
+      }
+      const note = src ? 'Drug dosing checked in part against ' + src : 'NOT yet checked against a guideline.';
+      return {...p, meds, supportive:[...p.supportive, note]};
+    }
+
+    let currentLetter = 'ALL';
+    let currentSearch = '';
+    let selectedDisease = null;
+    let lastPlainText = '';
+
+    function init() {
+      document.getElementById('total-cases-count').textContent = STG_DATABASE.length;
+      renderAZBar();
+      renderConditionsGrid();
+    }
+
+    function renderAZBar() {
+      const letters = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+      const present = new Set(STG_DATABASE.map(d => d.name[0].toUpperCase()));
+      document.getElementById('az-filter-bar').innerHTML = letters.map(l => {
+        const ok = l === 'ALL' || present.has(l);
+        const active = currentLetter === l;
+        return `<button onclick="setLetter('${l}')" ${!ok ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0 ${active ? 'bg-clinical-900 text-white' : ok ? 'hover:bg-teal-50 text-slate-700' : 'text-slate-300'}">${l}</button>`;
+      }).join('');
+    }
+
+    function setLetter(l) { currentLetter = l; renderAZBar(); renderConditionsGrid(); }
+    function handleSearch(v) { currentSearch = v.trim().toLowerCase(); renderConditionsGrid(); }
+
+    function renderConditionsGrid() {
+      const list = STG_DATABASE.filter(d =>
+        (currentLetter === 'ALL' || d.name[0].toUpperCase() === currentLetter) &&
+        (!currentSearch || d.name.toLowerCase().includes(currentSearch) || d.category.toLowerCase().includes(currentSearch))
+      );
+      document.getElementById('conditions-grid').innerHTML = list.map(d => `
+        <button onclick="openDisease('${d.name.replace(/'/g, "\\'")}')" class="bg-white rounded-2xl border border-slate-200 p-5 text-left hover:border-teal-400 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">${d.category}</span>
+            ${d.structured ? `<span class="text-[10px] font-mono font-bold bg-clinical-900 text-white px-2 py-0.5 rounded">${d.structured.code}</span>` : ''}
+          </div>
+          <h3 class="text-base font-bold text-clinical-950 mt-2">${d.name}</h3>
+          <p class="text-xs text-slate-500 mt-1">${d.overview}</p>
+        </button>
+      `).join('');
+    }
+
+    function openDisease(name) {
+      selectedDisease = STG_DATABASE.find(d => d.name === name);
+      document.getElementById('index-view').classList.add('hidden');
+      document.getElementById('simulation-view').classList.remove('hidden');
+      document.getElementById('sim-title').textContent = selectedDisease.name;
+      document.getElementById('sim-category-badge').textContent = selectedDisease.category;
+      document.getElementById('sim-overview').textContent = selectedDisease.overview;
+      document.getElementById('age-value-input').value = '';
+      document.getElementById('weight-input').value = '';
+      document.getElementById('age-error').classList.add('hidden');
+      document.getElementById('rx-placeholder').classList.remove('hidden');
+      document.getElementById('printable-rx').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToIndex() {
+      document.getElementById('simulation-view').classList.add('hidden');
+      document.getElementById('index-view').classList.remove('hidden');
+    }
+
+    function handleAgeChange() {
+      if (!selectedDisease) return;
+      const d = selectedDisease;
+      const val = parseFloat(document.getElementById('age-value-input').value);
+      const unit = document.getElementById('age-unit-select').value;
+      const err = document.getElementById('age-error');
+      const ph = document.getElementById('rx-placeholder');
+      const out = document.getElementById('printable-rx');
+
+      if (isNaN(val)) { err.classList.add('hidden'); ph.classList.remove('hidden'); out.classList.add('hidden'); return; }
+
+      let hours = val;
+      if (unit === 'days') hours = val * 24;
+      else if (unit === 'months') hours = val * 30.4375 * 24;
+      else if (unit === 'years') hours = val * 365.25 * 24;
+      if (hours < 1) { err.classList.remove('hidden'); ph.classList.remove('hidden'); out.classList.add('hidden'); return; }
+      err.classList.add('hidden');
+
+      const months = hours / (30.4375 * 24);
+      let band;
+      if (months < 2) band = { key: 'neonate', label: 'Neonate / Young Infant (< 2 months)' };
+      else if (months < 60) band = { key: 'infant', label: 'Infant & Young Child (2–59 months)' };
+      else if (months < 180) band = { key: 'child', label: 'Child (5–14 years)' };
+      else if (months < 780) band = { key: 'adult', label: 'Adult (15–64 years)' };
+      else band = { key: 'elderly', label: 'Elderly (65+ years)' };
+
+      const w = parseFloat(document.getElementById('weight-input').value);
+      const hasWeight = !isNaN(w) && w > 0;
+
+      // Build the P1-style record for this patient
+      let s;
+      if (d.protocols) {
+        const p = revise(d.name, band.key, d.protocols[band.key], w);
+        const x = X[Object.keys(X).find(k => d.name.startsWith(k))];
+        const rx = p.meds.map((e, i) => {
+          let dose = e.fallback;
+          if (e.dosePerKg && hasWeight) dose = +Math.min(e.dosePerKg * w, e.max || CAP[e.name] || Infinity).toFixed(1) + ' ' + e.unit;
+          return {title:`${i + 1}. ${e.name.toUpperCase()}`, items:[`${e.form}. Sig: ${dose}, ${e.route}, ${e.frequency}, ${e.duration}.`]};
+        });
+        rx.push({title:`${rx.length + 1}. SUPPORTIVE CARE`, items:p.supportive});
+        rx.push({title:`${rx.length + 1}. MONITORING`, items:[x[4]]});
+        s = {code:d.structured.code, criticality:`${x[0]} Disposition: ${p.disposition}.`, activity:x[1], diet:x[2],
+             investigations:x[3], rxSections:rx, diagnosticCriteria:x[5],
+             admissionCriteria:(p.isAdmit ? 'Admit. ' : 'Admit or refer if: ') + p.redFlags.join(', ') + '.',
+             dischargeCriteria:x[6]};
+      } else {
+        s = {...d.structured, rxSections: months < 180 ? DKA_PEDS_RX : DKA_ADULT_RX};
+      }
+
+      ph.classList.add('hidden');
+      out.classList.remove('hidden');
+      document.getElementById('rx-age-title').textContent = `${s.code} = ${d.name} — ${val} ${unit}`;
+      document.getElementById('rx-age-band').textContent = `${band.label}${hasWeight ? ` · Weight: ${w} kg` : ''}`;
+
+      document.getElementById('rx-body').innerHTML = `
+        <div class="grid grid-cols-1 gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div><strong class="text-rose-700">C =</strong> ${s.criticality}</div>
+          <div><strong class="text-clinical-900">A =</strong> ${s.activity}</div>
+          <div><strong class="text-clinical-900">D =</strong> ${s.diet}</div>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-4">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-clinical-900 mb-2">IX — Investigations</h4>
+          <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">${s.investigations.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-clinical-900">Rx — Management</h4>
+          ${s.rxSections.map(sec => `
+            <div class="border border-slate-200 rounded-xl p-3.5">
+              <div class="text-xs font-bold text-clinical-950 mb-1">${sec.title}</div>
+              ${sec.alert ? `<div class="text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 mb-2">⇒ ${sec.alert}</div>` : ''}
+              <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">${sec.items.map(it => `<li>${it}</li>`).join('')}</ul>
+            </div>`).join('')}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold uppercase text-clinical-900 mb-1.5">Diagnostic Criteria</div>
+            <ul class="text-xs space-y-1 text-slate-700 list-disc pl-4">${s.diagnosticCriteria.map(c => `<li>${c}</li>`).join('')}</ul>
+          </div>
+          <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
+            <div class="text-xs font-bold uppercase text-emerald-900 mb-1.5">Admission &amp; Discharge Criteria</div>
+            <p class="text-xs text-emerald-950 mb-1.5"><strong>Admission:</strong> ${s.admissionCriteria}</p>
+            <ul class="text-xs space-y-1 text-emerald-900 list-disc pl-4">${s.dischargeCriteria.map(c => `<li>${c}</li>`).join('')}</ul>
+          </div>
+        </div>`;
+
+      lastPlainText = `${s.code} = ${d.name} (${val} ${unit})\nC = ${s.criticality}\nA = ${s.activity}\nD = ${s.diet}\n\nIX:\n- ${s.investigations.join('\n- ')}\n\nRx:\n${s.rxSections.map(sec => `${sec.title}\n${sec.alert ? `=> ${sec.alert}\n` : ''}- ${sec.items.join('\n- ')}`).join('\n\n')}\n\nDiagnostic criteria:\n- ${s.diagnosticCriteria.join('\n- ')}\n\nAdmission: ${s.admissionCriteria}\nDischarge:\n- ${s.dischargeCriteria.join('\n- ')}`;
+    }
+
+    function copyRx() {
+      if (lastPlainText) navigator.clipboard?.writeText(lastPlainText);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
