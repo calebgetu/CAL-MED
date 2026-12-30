@@ -34,7 +34,7 @@
     @media print {
       body * { visibility: hidden; }
       #printable-rx, #printable-rx * { visibility: visible; }
-      #printable-rx { position: absolute; left: 0; top: 0; width: 100%; }
+      #printable-rx { position: absolute; left: 0; top: 0; width: 100%; border: 2px solid #0f2942 !important; }
       .no-print { display: none !important; }
     }
   </style>
@@ -56,7 +56,7 @@
       </button>
 
       <div class="relative w-full md:w-96">
-        <input id="global-search" type="text" placeholder="Search A–Z diseases (e.g., Malaria, Pneumonia)..."
+        <input id="global-search" type="text" placeholder="Search A–Z diseases (e.g., DKA, Malaria, Pneumonia)..."
           oninput="handleSearch(this.value)"
           class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500" />
       </div>
@@ -70,7 +70,7 @@
       <div class="bg-gradient-to-r from-clinical-900 to-clinical-700 rounded-2xl p-5 text-white flex items-center justify-between gap-4">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold">STG Conditions (A–Z)</h2>
-          <p class="text-sm text-slate-200 mt-1">Select any condition below, then enter the patient's exact age (from 1 hour upward) to view age-specific management.</p>
+          <p class="text-sm text-slate-200 mt-1">Select any condition below, then enter the patient's exact age (from 1 hour upward) to view the structured hospital management protocol.</p>
         </div>
         <div class="bg-white/10 rounded-xl px-4 py-2 text-center shrink-0">
           <div id="total-cases-count" class="text-2xl font-extrabold text-teal-300">0</div>
@@ -138,24 +138,11 @@
             <div id="rx-age-band" class="text-xs text-teal-200"></div>
           </div>
           <div class="flex gap-2 no-print">
-            <button onclick="copyRx()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-xs font-bold">Copy Rx</button>
+            <button onclick="copyRx()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-xs font-bold">Copy</button>
             <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white/15 text-xs font-bold">Print</button>
           </div>
         </div>
-        <div class="p-5 space-y-4">
-          <div id="rx-disposition" class="px-3.5 py-2.5 rounded-xl border text-sm font-bold"></div>
-          <div id="rx-meds" class="space-y-3"></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <div class="text-xs font-bold uppercase text-clinical-900 mb-1.5">Supportive Care</div>
-              <ul id="rx-supportive" class="text-xs space-y-1 text-slate-700 list-disc pl-4"></ul>
-            </div>
-            <div class="bg-rose-50 p-3.5 rounded-xl border border-rose-200">
-              <div class="text-xs font-bold uppercase text-rose-800 mb-1.5">Red Flags / Referral</div>
-              <ul id="rx-redflags" class="text-xs space-y-1 text-rose-900 list-disc pl-4"></ul>
-            </div>
-          </div>
-        </div>
+        <div id="rx-body" class="p-5 space-y-4"></div>
       </div>
     </section>
   </main>
@@ -169,6 +156,53 @@
 
   <script>
     const STG_DATABASE = [
+      {
+        name: "Diabetic Ketoacidosis (DKA)",
+        category: "Endocrinology / Emergency",
+        overview: "Hyperglycemia, ketosis, and metabolic acidosis requiring urgent inpatient resuscitation.",
+        structured: {
+          code: "P1",
+          criticality: "CRITICAL. All patients require hospital admission. Severe DKA (pH < 7.0, bicarbonate < 10 mEq/L, or altered mental status) necessitates ICU care.",
+          activity: "BED REST. Strict bed rest with continuous monitoring.",
+          diet: "NPO initially. Nil per os until clinically stable, acidosis is resolving, and tolerating oral intake without vomiting.",
+          investigations: [
+            "Bedside Blood Glucose (Capillary): Essential for monitoring. Interpretation: Check hourly; expect a fall of 50–75 mg/dL per hour.",
+            "Blood Ketones (β-Hydroxybutyrate): Preferred test for diagnosis and monitoring. Interpretation: ≥ 3.0 mmol/L confirms ketosis; trend towards < 0.6 mmol/L indicates resolution.",
+            "Venous Blood Gas (VBG): To assess severity. Interpretation: pH < 7.3 is diagnostic. Mild (pH 7.25–7.30, HCO₃ 15–18 mEq/L), Moderate (pH 7.00–7.24, HCO₃ 10–14 mEq/L), Severe (pH < 7.00, HCO₃ < 10 mEq/L).",
+            "Serum Electrolytes (Na⁺, K⁺, Cl⁻, HCO₃⁻): Crucial. Serum K⁺ must be known before starting insulin.",
+            "Renal Function Tests: To assess dehydration and renal function."
+          ],
+          rxSections: [
+            { title: "1. FLUIDS", items: ["0.9% Sodium Chloride (Normal Saline) IV — Sig: 1 Liter IV over the first hour. Then continue at 500 mL/hour for the next 4 hours, then reassess."] },
+            { title: "2. ELECTROLYTES", items: ["Potassium Chloride (KCl) IV — Sig: Add 20 mmol to each Liter of IV fluid ONLY IF serum K⁺ is 3.3–5.2 mmol/L. HOLD if K⁺ > 5.2 mmol/L. DO NOT start insulin if K⁺ < 3.3 mmol/L."] },
+            {
+              title: "3. INSULIN THERAPY",
+              alert: "If K⁺ > 5.2: hold insulin; recheck K⁺ in 1 hour; ECG now; treat hyperkalemia if ECG changes.",
+              items: [
+                "Regular Insulin — Loading Dose (STAT): 10 units IV + 10 units IM at time of admission.",
+                "Subsequent Doses: 5 units SC every hour until DKA resolves (blood ketones < 0.6 mmol/L and pH > 7.3).",
+                "Alternative if SC access is not feasible: 5 units IV boluses every hour.",
+                "Adjustment: If blood glucose falls > 100 mg/dL/hour, reduce the hourly dose by half (2.5 units)."
+              ]
+            },
+            { title: "4. MONITORING", items: ["Capillary Blood Glucose: Hourly.", "Serum K⁺ and Electrolytes: Every 2–4 hours.", "Venous pH/VBG: Every 4 hours until resolved."] },
+            { title: "5. WHEN GLUCOSE ≤ 250 mg/dL (13.9 mmol/L)", items: ["Add 5% Dextrose to IV fluids. Continue insulin to clear ketones. Reduce insulin dose as clinically appropriate."] },
+            { title: "6. BICARBONATE", items: ["Sodium Bicarbonate: Generally NOT recommended unless pH < 6.9 with life-threatening hyperkalemia. Consult specialist."] },
+            { title: "7. PRN MEDICATIONS", items: ["Paracetamol 1 g PO/PR every 6 hours PRN for fever/pain (max 4 g/day)."] }
+          ],
+          diagnosticCriteria: [
+            "Hyperglycemia: Blood glucose ≥ 200 mg/dL (11.1 mmol/L) or known diabetes.",
+            "Ketosis: Blood β-hydroxybutyrate ≥ 3.0 mmol/L or urine ketones ≥ 2+.",
+            "Metabolic Acidosis: Venous pH < 7.3 and/or serum bicarbonate < 18 mmol/L."
+          ],
+          admissionCriteria: "All patients with DKA require hospital admission. Severe DKA (pH < 7.0, HCO₃ < 10) requires ICU.",
+          dischargeCriteria: [
+            "Blood β-hydroxybutyrate < 0.6 mmol/L AND venous pH ≥ 7.3 or bicarbonate ≥ 18 mmol/L.",
+            "Patient is clinically stable, tolerating oral intake, and transitioned to a subcutaneous insulin regimen.",
+            "Patient has received education on diabetes management."
+          ]
+        }
+      },
       {
         name: "Acute Gastroenteritis (AGE) / Diarrhea",
         category: "Gastrointestinal / Pediatrics",
@@ -278,42 +312,6 @@
         }
       },
       {
-        name: "Diabetes Mellitus (Type 2)",
-        category: "Endocrinology",
-        overview: "Lifestyle modification plus Metformin first-line when appropriate.",
-        protocols: {
-          neonate: { disposition: "NICU Specialist Consult", isAdmit: true, meds: [{ name: "Regular Insulin", form: "IV Infusion", fallback: "0.05 U/kg/hr", route: "IV", frequency: "Continuous", duration: "Titrate" }], supportive: ["Hourly glucose"], redFlags: ["DKA", "Dehydration"] },
-          infant: { disposition: "Admit (Rule out Type 1 / DKA)", isAdmit: true, meds: [{ name: "Regular Insulin", form: "100 IU/mL", fallback: "0.1 U/kg/hr", route: "IV", frequency: "Continuous", duration: "DKA protocol" }], supportive: ["Hourly glucose & K+"], redFlags: ["Acidosis", "Shock"] },
-          child: { disposition: "Pediatric Endocrine Clinic", isAdmit: false, meds: [{ name: "Metformin", form: "Tab 500 mg", fallback: "500 mg", route: "PO", frequency: "OD", duration: "Ongoing" }], supportive: ["Diet & activity"], redFlags: ["Vomiting", "Ketonuria"] },
-          adult: { disposition: "Chronic Care Clinic", isAdmit: false, meds: [{ name: "Metformin", form: "Tab 500 mg", fallback: "500 mg", route: "PO", frequency: "BD with meals", duration: "Ongoing" }], supportive: ["Eye, foot & renal checks"], redFlags: ["FBS > 300 with ketones", "Foot ulcer"] },
-          elderly: { disposition: "Chronic Care Clinic", isAdmit: false, meds: [{ name: "Metformin", form: "Tab 500 mg", fallback: "500 mg", route: "PO", frequency: "OD", duration: "Ongoing" }], supportive: ["Check eGFR first"], redFlags: ["Hypoglycemia", "eGFR < 30"] }
-        }
-      },
-      {
-        name: "Dyspepsia / Peptic Ulcer Disease (PUD)",
-        category: "Gastrointestinal",
-        overview: "Proton pump inhibitor therapy and alarm-feature evaluation.",
-        protocols: {
-          neonate: { disposition: "Pediatric Evaluation", isAdmit: true, meds: [{ name: "Omeprazole", form: "Oral Suspension", dosePerKg: 0.7, unit: "mg", fallback: "0.7 mg/kg", route: "PO", frequency: "OD", duration: "14 days" }], supportive: ["Evaluate surgical causes"], redFlags: ["Bilious vomiting", "Hematemesis"] },
-          infant: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Omeprazole", form: "Suspension", dosePerKg: 1, unit: "mg", fallback: "1 mg/kg", route: "PO", frequency: "OD", duration: "14 days" }], supportive: ["Small upright feeds"], redFlags: ["Hematemesis", "Poor gain"] },
-          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Omeprazole", form: "Cap 20 mg", fallback: "20 mg", route: "PO", frequency: "OD", duration: "4 weeks" }], supportive: ["Avoid NSAIDs"], redFlags: ["Melena", "Weight loss"] },
-          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Omeprazole", form: "Cap 20 mg", fallback: "20 mg", route: "PO", frequency: "OD", duration: "4 weeks" }], supportive: ["H. pylori testing if recurrent"], redFlags: ["Hematemesis", "Dysphagia"] },
-          elderly: { disposition: "Outpatient (Refer Endoscopy)", isAdmit: false, meds: [{ name: "Omeprazole", form: "Cap 20 mg", fallback: "20 mg", route: "PO", frequency: "OD", duration: "4–8 weeks" }], supportive: ["Rule out malignancy"], redFlags: ["GI bleeding", "Anemia"] }
-        }
-      },
-      {
-        name: "Epilepsy / Seizure Disorder",
-        category: "Neurology",
-        overview: "Acute seizure stabilization followed by age-appropriate maintenance therapy.",
-        protocols: {
-          neonate: { disposition: "Admit to NICU", isAdmit: true, meds: [{ name: "Phenobarbital", form: "IV Solution", dosePerKg: 20, unit: "mg", fallback: "20 mg/kg load", route: "IV", frequency: "STAT over 20 min", duration: "Single load" }], supportive: ["Check glucose, Ca2+, Mg2+"], redFlags: ["Refractory seizures", "Apnea"] },
-          infant: { disposition: "Admit for First / Prolonged Seizure", isAdmit: true, meds: [{ name: "Diazepam", form: "IV / Rectal", dosePerKg: 0.5, unit: "mg", fallback: "0.5 mg/kg", route: "PR / IV", frequency: "STAT", duration: "Single dose" }], supportive: ["Check blood glucose"], redFlags: ["Status epilepticus", "Fever + stiff neck"] },
-          child: { disposition: "Neurology Follow-up", isAdmit: false, meds: [{ name: "Carbamazepine", form: "Tab 200 mg", fallback: "100 mg", route: "PO", frequency: "BD", duration: "Titrate" }], supportive: ["Seizure first-aid education"], redFlags: ["Seizure > 5 min", "Focal deficit"] },
-          adult: { disposition: "Neurology Clinic", isAdmit: false, meds: [{ name: "Phenytoin", form: "Tab 100 mg", fallback: "100 mg", route: "PO", frequency: "TID", duration: "Ongoing" }], supportive: ["Adherence & safety counseling"], redFlags: ["Status epilepticus", "Head trauma"] },
-          elderly: { disposition: "Outpatient (Brain Imaging)", isAdmit: false, meds: [{ name: "Carbamazepine", form: "Tab 200 mg", fallback: "200 mg", route: "PO", frequency: "OD", duration: "Ongoing" }], supportive: ["Check serum sodium"], redFlags: ["Stroke signs", "Fall injury"] }
-        }
-      },
-      {
         name: "Hypertension",
         category: "Cardiology",
         overview: "Lifestyle therapy plus first-line antihypertensive per Ethiopian STG.",
@@ -338,18 +336,6 @@
         }
       },
       {
-        name: "Neonatal Sepsis",
-        category: "Pediatrics / Neonatology",
-        overview: "Early empiric IV antibiotics and supportive stabilization.",
-        protocols: {
-          neonate: { disposition: "Admit to NICU Immediately", isAdmit: true, meds: [{ name: "Ampicillin", form: "IV Injection", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "7–10 days" }, { name: "Gentamicin", form: "IV Solution", dosePerKg: 5, unit: "mg", fallback: "5 mg/kg", route: "IV", frequency: "OD", duration: "7–10 days" }], supportive: ["Maintain normothermia", "Check glucose STAT"], redFlags: ["Apnea", "Convulsions"] },
-          infant: { disposition: "Admit to Pediatric Ward", isAdmit: true, meds: [{ name: "Ampicillin", form: "IV Injection", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q8h", duration: "7–10 days" }], supportive: ["Thermoregulation & glucose"], redFlags: ["Apnea", "Lethargy"] },
-          child: { disposition: "Pediatric Sepsis Protocol", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "q12h", duration: "7 days" }], supportive: ["Evaluate focal infection"], redFlags: ["Shock", "Rash"] },
-          adult: { disposition: "Adult Sepsis Protocol", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "2 g", route: "IV", frequency: "OD", duration: "7 days" }], supportive: ["Lactate & cultures"], redFlags: ["Hypotension", "Organ failure"] },
-          elderly: { disposition: "Adult Sepsis Protocol", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "2 g", route: "IV", frequency: "OD", duration: "7 days" }], supportive: ["Close hemodynamic monitoring"], redFlags: ["Delirium", "Shock"] }
-        }
-      },
-      {
         name: "Pneumonia",
         category: "Respiratory",
         overview: "Age-stratified empiric therapy per Ethiopian STG.",
@@ -359,30 +345,6 @@
           child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "5 days" }], supportive: ["Hydration & antipyretics"], redFlags: ["SpO2 < 92%", "Altered sensorium"] },
           adult: { disposition: "Outpatient (CAP)", isAdmit: false, meds: [{ name: "Amoxicillin", form: "Cap 500 mg", fallback: "500 mg", route: "PO", frequency: "q8h", duration: "7 days" }], supportive: ["Smoking cessation"], redFlags: ["RR ≥ 30", "BP < 90/60"] },
           elderly: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "1 g", route: "IV", frequency: "q12h", duration: "7 days" }], supportive: ["O2 target ≥ 94%"], redFlags: ["Delirium", "Hypoxia"] }
-        }
-      },
-      {
-        name: "Scabies",
-        category: "Dermatology",
-        overview: "Treat patient and close household contacts simultaneously.",
-        protocols: {
-          neonate: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Sulfur Ointment", form: "5% Ointment", fallback: "Thin layer neck-down", route: "Topical", frequency: "OD at bedtime", duration: "3 nights" }], supportive: ["Treat household contacts"], redFlags: ["Cellulitis", "Fever"] },
-          infant: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Permethrin", form: "5% Cream", fallback: "Thin layer whole body", route: "Topical", frequency: "Once (8–12h)", duration: "Repeat Day 7" }], supportive: ["Wash bedding in hot water"], redFlags: ["Cellulitis", "Fever"] },
-          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Permethrin", form: "5% Cream", fallback: "Thin layer neck-down", route: "Topical", frequency: "Once (8–12h)", duration: "Repeat Day 7" }], supportive: ["Treat contacts"], redFlags: ["Sepsis", "Crusted scabies"] },
-          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Permethrin", form: "5% Cream", fallback: "30 g neck-down", route: "Topical", frequency: "Once (8–12h)", duration: "Repeat Day 7" }], supportive: ["Antihistamine PRN itch"], redFlags: ["Severe secondary infection"] },
-          elderly: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Permethrin", form: "5% Cream", fallback: "30 g neck-down", route: "Topical", frequency: "Once (8–12h)", duration: "Repeat Day 7" }], supportive: ["Inspect skin folds"], redFlags: ["Crusted scabies", "Cellulitis"] }
-        }
-      },
-      {
-        name: "Typhoid Fever",
-        category: "Infectious Diseases",
-        overview: "Systemic enteric fever; targeted antibiotic therapy and hydration.",
-        protocols: {
-          neonate: { disposition: "Admit to NICU", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "OD", duration: "10–14 days" }], supportive: ["IV hydration"], redFlags: ["Shock", "Apnea"] },
-          infant: { disposition: "Admit if Severe", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", dosePerKg: 50, unit: "mg", fallback: "50 mg/kg", route: "IV", frequency: "OD", duration: "10 days" }], supportive: ["Monitor hydration"], redFlags: ["Perforation", "GI bleed"] },
-          child: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Ciprofloxacin", form: "Tab 250 mg", dosePerKg: 15, unit: "mg", fallback: "15 mg/kg", route: "PO", frequency: "q12h", duration: "7 days" }], supportive: ["Soft diet & fluids"], redFlags: ["Rigid abdomen", "Bloody stool"] },
-          adult: { disposition: "Outpatient", isAdmit: false, meds: [{ name: "Ciprofloxacin", form: "Tab 500 mg", fallback: "500 mg", route: "PO", frequency: "q12h", duration: "7 days" }], supportive: ["Reassess if fever > 5d"], redFlags: ["Perforation", "Shock"] },
-          elderly: { disposition: "Admit to Medical Ward", isAdmit: true, meds: [{ name: "Ceftriaxone", form: "IV 1 g", fallback: "2 g", route: "IV", frequency: "OD", duration: "10 days" }], supportive: ["Electrolytes & renal check"], redFlags: ["Confusion", "Shock"] }
         }
       },
       {
@@ -402,7 +364,7 @@
     let currentLetter = 'ALL';
     let currentSearch = '';
     let selectedDisease = null;
-    let lastContext = null;
+    let lastPlainText = '';
 
     function init() {
       document.getElementById('total-cases-count').textContent = STG_DATABASE.length;
@@ -430,7 +392,10 @@
       );
       document.getElementById('conditions-grid').innerHTML = list.map(d => `
         <button onclick="openDisease('${d.name.replace(/'/g, "\\'")}')" class="bg-white rounded-2xl border border-slate-200 p-5 text-left hover:border-teal-400 transition">
-          <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">${d.category}</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">${d.category}</span>
+            ${d.structured ? `<span class="text-[10px] font-mono font-bold bg-clinical-900 text-white px-2 py-0.5 rounded">${d.structured.code}</span>` : ''}
+          </div>
           <h3 class="text-base font-bold text-clinical-950 mt-2">${d.name}</h3>
           <p class="text-xs text-slate-500 mt-1">${d.overview}</p>
         </button>
@@ -493,48 +458,108 @@
 
       const weight = parseFloat(document.getElementById('weight-input').value);
       const hasWeight = !isNaN(weight) && weight > 0;
-      const proto = selectedDisease.protocols[band.key];
-
-      lastContext = { val, unit, band, proto, weight, hasWeight };
 
       document.getElementById('rx-placeholder').classList.add('hidden');
       document.getElementById('printable-rx').classList.remove('hidden');
-
-      document.getElementById('rx-age-title').textContent = `${selectedDisease.name} — ${val} ${unit}`;
+      document.getElementById('rx-age-title').textContent = selectedDisease.structured
+        ? `${selectedDisease.structured.code} = ${selectedDisease.name} — ${val} ${unit}`
+        : `${selectedDisease.name} — ${val} ${unit}`;
       document.getElementById('rx-age-band').textContent = `${band.label}${hasWeight ? ` · Weight: ${weight} kg` : ''}`;
 
-      const disp = document.getElementById('rx-disposition');
-      disp.textContent = `Disposition: ${proto.disposition}`;
-      disp.className = `px-3.5 py-2.5 rounded-xl border text-sm font-bold ${proto.isAdmit ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'}`;
+      const body = document.getElementById('rx-body');
 
-      document.getElementById('rx-meds').innerHTML = proto.meds.map((m, i) => {
-        const dose = (m.dosePerKg && hasWeight)
-          ? `${(m.dosePerKg * weight).toFixed(m.unit === 'mL' ? 0 : 1).replace(/\.0$/, '')} ${m.unit}`
-          : m.fallback;
-        return `
-          <div class="border border-slate-200 rounded-xl p-3.5">
-            <div class="flex justify-between gap-2">
-              <div><div class="text-[11px] font-mono text-slate-400">Rx #${i + 1}</div><div class="font-bold text-clinical-950">${m.name}</div><div class="text-xs text-slate-500">${m.form}</div></div>
-              <div class="text-right font-mono text-sm font-bold text-teal-700">${dose}</div>
+      if (selectedDisease.structured) {
+        const s = selectedDisease.structured;
+        const pedsWarning = months < 180
+          ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">Pediatric Age Notice: The protocol below uses adult fixed doses. For patients under 15 years, recalculate fluids and insulin by weight under senior/ICU supervision.</div>`
+          : '';
+
+        body.innerHTML = `
+          ${pedsWarning}
+          <div class="grid grid-cols-1 gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div><strong class="text-rose-700">C =</strong> ${s.criticality}</div>
+            <div><strong class="text-clinical-900">A =</strong> ${s.activity}</div>
+            <div><strong class="text-clinical-900">D =</strong> ${s.diet}</div>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-clinical-900 mb-2">IX — Investigations</h4>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+              ${s.investigations.map(i => `<li>${i}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-clinical-900">Rx — Management</h4>
+            ${s.rxSections.map(sec => `
+              <div class="border border-slate-200 rounded-xl p-3.5">
+                <div class="text-xs font-bold text-clinical-950 mb-1">${sec.title}</div>
+                ${sec.alert ? `<div class="text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 mb-2">⇒ ${sec.alert}</div>` : ''}
+                <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+                  ${sec.items.map(it => `<li>${it}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="text-xs font-bold uppercase text-clinical-900 mb-1.5">Diagnostic Criteria</div>
+              <ul class="text-xs space-y-1 text-slate-700 list-disc pl-4">
+                ${s.diagnosticCriteria.map(c => `<li>${c}</li>`).join('')}
+              </ul>
             </div>
-            <div class="text-xs text-slate-600 mt-2">Route: <strong>${m.route}</strong> · Freq: <strong>${m.frequency}</strong> · Duration: <strong>${m.duration}</strong></div>
+            <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
+              <div class="text-xs font-bold uppercase text-emerald-900 mb-1.5">Admission &amp; Discharge Criteria</div>
+              <p class="text-xs text-emerald-950 mb-1.5"><strong>Admission:</strong> ${s.admissionCriteria}</p>
+              <ul class="text-xs space-y-1 text-emerald-900 list-disc pl-4">
+                ${s.dischargeCriteria.map(c => `<li>${c}</li>`).join('')}
+              </ul>
+            </div>
           </div>
         `;
-      }).join('');
 
-      document.getElementById('rx-supportive').innerHTML = proto.supportive.map(s => `<li>${s}</li>`).join('');
-      document.getElementById('rx-redflags').innerHTML = proto.redFlags.map(r => `<li>${r}</li>`).join('');
+        lastPlainText = `${s.code} = ${selectedDisease.name} (${val} ${unit})\nC = ${s.criticality}\nA = ${s.activity}\nD = ${s.diet}\n\nIX:\n- ${s.investigations.join('\n- ')}\n\nRx:\n${s.rxSections.map(sec => `${sec.title}\n${sec.alert ? `=> ${sec.alert}\n` : ''}- ${sec.items.join('\n- ')}`).join('\n\n')}`;
+      } else {
+        const proto = selectedDisease.protocols[band.key];
+        body.innerHTML = `
+          <div class="px-3.5 py-2.5 rounded-xl border text-sm font-bold ${proto.isAdmit ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'}">
+            Disposition: ${proto.disposition}
+          </div>
+          <div class="space-y-3">
+            ${proto.meds.map((m, i) => {
+              const dose = (m.dosePerKg && hasWeight)
+                ? `${(m.dosePerKg * weight).toFixed(m.unit === 'mL' ? 0 : 1).replace(/\.0$/, '')} ${m.unit}`
+                : m.fallback;
+              return `
+                <div class="border border-slate-200 rounded-xl p-3.5">
+                  <div class="flex justify-between gap-2">
+                    <div><div class="text-[11px] font-mono text-slate-400">Rx #${i + 1}</div><div class="font-bold text-clinical-950">${m.name}</div><div class="text-xs text-slate-500">${m.form}</div></div>
+                    <div class="text-right font-mono text-sm font-bold text-teal-700">${dose}</div>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-2">Route: <strong>${m.route}</strong> · Freq: <strong>${m.frequency}</strong> · Duration: <strong>${m.duration}</strong></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="text-xs font-bold uppercase text-clinical-900 mb-1.5">Supportive Care</div>
+              <ul class="text-xs space-y-1 text-slate-700 list-disc pl-4">${proto.supportive.map(s => `<li>${s}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-rose-50 p-3.5 rounded-xl border border-rose-200">
+              <div class="text-xs font-bold uppercase text-rose-800 mb-1.5">Red Flags / Referral</div>
+              <ul class="text-xs space-y-1 text-rose-900 list-disc pl-4">${proto.redFlags.map(r => `<li>${r}</li>`).join('')}</ul>
+            </div>
+          </div>
+        `;
+        lastPlainText = `${selectedDisease.name} (${val} ${unit} - ${band.label})\nDisposition: ${proto.disposition}\n` +
+          proto.meds.map((m, i) => `${i + 1}. ${m.name} — ${m.fallback} ${m.route} ${m.frequency} (${m.duration})`).join('\n');
+      }
     }
 
     function copyRx() {
-      if (!selectedDisease || !lastContext) return;
-      const { val, unit, band, proto, weight, hasWeight } = lastContext;
-      const text = `${selectedDisease.name} (${val} ${unit} - ${band.label})\nDisposition: ${proto.disposition}\n` +
-        proto.meds.map((m, i) => {
-          const dose = (m.dosePerKg && hasWeight) ? `${(m.dosePerKg * weight).toFixed(1)} ${m.unit}` : m.fallback;
-          return `${i + 1}. ${m.name} — ${dose} ${m.route} ${m.frequency} (${m.duration})`;
-        }).join('\n');
-      navigator.clipboard?.writeText(text);
+      if (lastPlainText) navigator.clipboard?.writeText(lastPlainText);
     }
 
     window.addEventListener('DOMContentLoaded', init);
